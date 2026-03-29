@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Font SVG Line Renderer Sample</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      body {
+        padding: 24px;
+      }
+
+      .sample-shell {
+        display: grid;
+        gap: 24px;
+      }
+
+      .sample-panel {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #000;
+      }
+
+      .sample-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    </style>
+    <script src="./assets/vendor/opentype.min.js"></script>
+  </head>
+  <body>
+    <main class="sample-shell">
+      <section class="sample-panel">
+        <svg id="svg-line-nanum-static" class="sample-svg" viewBox="0 0 1600 220"></svg>
+      </section>
+      <section class="sample-panel">
+        <svg id="svg-line-nanum-noisy" class="sample-svg" viewBox="0 0 1600 220"></svg>
+      </section>
+      <section class="sample-panel">
+        <svg id="svg-line-pretendard-static" class="sample-svg" viewBox="0 0 1600 220"></svg>
+      </section>
+      <section class="sample-panel">
+        <svg id="svg-line-pretendard-noisy" class="sample-svg" viewBox="0 0 1600 220"></svg>
+      </section>
+    </main>
+
+    <script type="module" src="./src/font-svg-sample.js"></script>
+  </body>
+</html>
