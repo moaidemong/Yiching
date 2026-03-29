@@ -1,0 +1,77 @@
+{
+    email dante@setflux.com
+}
+
+setflux.com, www.setflux.com {
+    encode zstd gzip
+
+    handle_path /PicMosaic* {
+        redir https://picmosaic.setflux.com{uri} 308
+    }
+
+    handle {
+        root * /srv/resume-site
+        file_server
+    }
+}
+
+sdr.setflux.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:8073 {
+        header_up Host 127.0.0.1:8073
+    }
+}
+
+picmosaic.setflux.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:4174 {
+        header_up Host 127.0.0.1:4174
+    }
+}
+
+chatview.setflux.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:4183 {
+        header_up Host chatview.setflux.com
+    }
+}
+
+yiching.setflux.com {
+    encode zstd gzip
+
+    root * /home/moai/Workspace/Codex/Yiching
+    try_files {path} /index.html
+    file_server
+}
+
+# WATCHPUPPY_REVIEW_WEB
+:8088 {
+    encode gzip
+    reverse_proxy 127.0.0.1:18011
+}
+
+# PICMOSAIC_PREVIEW_INTERNAL
+:4174 {
+    bind 127.0.0.1
+    encode zstd gzip
+
+    @picmosaicData path /data/*
+    handle @picmosaicData {
+        root * /home/moai/Workspace/Codex/PicMosaic
+        file_server
+    }
+
+    handle_path /watchpuppy-artifacts/* {
+        root * /home/moai/Workspace/Codex/WatchPuppy/artifacts
+        file_server
+    }
+
+    handle {
+        root * /home/moai/Workspace/Codex/PicMosaic/apps/web/preview
+        try_files {path} /index.html
+        file_server
+    }
+}

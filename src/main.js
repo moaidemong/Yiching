@@ -1,29 +1,34 @@
-import { createAppController } from './ui/controller.js';
+import { createAppController } from './ui/controller.js?v=20260329-3';
 
+const app = /** @type {HTMLDivElement | null} */ (
+  document.getElementById('app')
+);
+const launchScreen = /** @type {HTMLDivElement | null} */ (
+  document.getElementById('launch-screen')
+);
+const startButton = /** @type {HTMLButtonElement | null} */ (
+  document.getElementById('start-button')
+);
 const processSvg = /** @type {SVGSVGElement} */ (
   document.getElementById('process-svg')
 );
 const hexagramSvg = /** @type {SVGSVGElement} */ (
   document.getElementById('hexagram-svg')
 );
-const recastButton = /** @type {HTMLButtonElement} */ (
-  document.getElementById('recast-button')
-);
-const speedSelect = /** @type {HTMLSelectElement} */ (
-  document.getElementById('speed-select')
-);
 
 const controller = createAppController({
   processSvg,
   hexagramSvg,
   setStatus: () => {},
-  getSpeed: () => speedSelect.value,
+  getSpeed: () => 'normal',
 });
 
-recastButton.addEventListener('click', () => {
+function startExperience() {
+  app?.classList.remove('app--hidden');
+  launchScreen?.classList.add('launch-screen--hidden');
   controller.cast();
-});
+}
 
-window.addEventListener('load', () => {
-  controller.cast();
+startButton?.addEventListener('click', () => {
+  startExperience();
 });

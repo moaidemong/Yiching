@@ -3,7 +3,7 @@
  * @typedef {import('../types/cast.js').Line} Line
  */
 
-import { drawPandoraText } from '../font/pandora.js';
+import { getHexagramMetadata } from '../logic/hexagram-metadata.js?v=20260329-2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_STALK = 120;
@@ -28,7 +28,20 @@ function clearSvg(svg) {
 }
 
 function appendText(svg, x, y, text, extra = {}) {
-  return drawPandoraText(svg, x, y, text, extra);
+  const fontSize = (extra.fontSize ?? 14) * 2;
+  const node = createSvgNode('text', {
+    x,
+    y,
+    class: 'svg-text',
+    'font-size': fontSize,
+    opacity: extra.opacity ?? 1,
+    'text-anchor': extra.anchor ?? 'start',
+    'letter-spacing': extra.letterSpacing ?? 0,
+    'dominant-baseline': extra.baseline ?? 'hanging',
+  });
+  node.textContent = text;
+  svg.appendChild(node);
+  return node;
 }
 
 function drawSegment(svg, x1, y1, x2, y2, opacity = 1) {
@@ -95,12 +108,15 @@ function drawStepCard(svg, step, x, y, width, height, isActive) {
   const leftInset = 24;
   const rightInset = 24;
   const dividerGap = 54;
+  const stalkTopInset = 74;
+  const stalkBottomInset = 58;
   const leftStartX = x + leftInset;
   const rightStartX = splitX + dividerGap;
   const leftWidth = splitX - dividerGap - leftStartX;
   const rightWidth = x + width - rightInset - rightStartX;
-  const clusterY = y + height - 26;
-  const stalkHeight = height - 96;
+  const clusterY = y + height - stalkBottomInset;
+  const stalkHeight = height - stalkTopInset - stalkBottomInset;
+  const countY = clusterY + stalkBottomInset / 2;
 
   drawRemovedStalk(svg, step, splitX - 44, y + 36, 88, isActive);
 
@@ -121,19 +137,22 @@ function drawStepCard(svg, step, x, y, width, height, isActive) {
     rightWidth,
   );
 
-  appendText(svg, x + 18, y + height - 8, `${step.splitLeft}`, {
-    fontSize: 12,
+  appendText(svg, x + 28, countY, `${step.splitLeft}`, {
+    fontSize: 8,
     opacity: 0.72,
+    baseline: 'middle',
   });
-  appendText(svg, x + width - 18, y + height - 8, `${step.splitRight}`, {
-    fontSize: 12,
+  appendText(svg, x + width - 28, countY, `${step.splitRight}`, {
+    fontSize: 8,
     anchor: 'end',
     opacity: 0.72,
+    baseline: 'middle',
   });
-  appendText(svg, x + width / 2, y + height - 8, `-${step.removedTotal}`, {
-    fontSize: 12,
+  appendText(svg, x + width / 2, countY, `-${step.removedTotal}`, {
+    fontSize: 8,
     anchor: 'middle',
     opacity: 0.82,
+    baseline: 'middle',
   });
 }
 
@@ -260,18 +279,18 @@ function drawHexagramLine(svg, line, x, y) {
 export function renderProcessScene(svg, state) {
   clearSvg(svg);
 
-  appendText(svg, 40, 52, `LINE ${state.lineIndex + 1} / 6`, {
+  appendText(svg, 40, 40, `LINE ${state.lineIndex + 1} / 6`, {
     fontSize: 18,
     opacity: 1,
   });
-  appendText(svg, 40, 78, `STALKS ${state.currentStep.stalksBefore} -> ${state.currentStep.stalksAfter}`, {
+  appendText(svg, 40, 88, `STALKS ${state.currentStep.stalksBefore} -> ${state.currentStep.stalksAfter}`, {
     fontSize: 13,
     opacity: 0.72,
   });
   appendText(
     svg,
     960,
-    52,
+    42,
     `${state.currentStep.leftRemainder} + ${state.currentStep.rightRemainder} + 1`,
     {
       fontSize: 13,
@@ -281,10 +300,10 @@ export function renderProcessScene(svg, state) {
   );
 
   const cardX = 40;
-  const cardY = 108;
+  const cardY = 126;
   const cardWidth = 920;
-  const cardHeight = 194;
-  const gap = 24;
+  const cardHeight = 210;
+  const gap = 16;
 
   state.steps.forEach((step, index) => {
     drawStepCard(
@@ -309,16 +328,21 @@ export function renderProcessScene(svg, state) {
  */
 export function renderHexagramScene(svg, state) {
   clearSvg(svg);
-  appendText(svg, 44, 52, 'HEXAGRAM', {
+  appendText(svg, 44, 32, 'HEXAGRAM', {
     fontSize: 18,
     opacity: 1,
   });
-  appendText(svg, 44, 78, 'FROM BOTTOM TO TOP', {
+  appendText(svg, 44, 80, 'FROM BOTTOM TO TOP', {
     fontSize: 13,
     opacity: 0.68,
   });
 
-  const baseX = 120;
+  const leftCenterX = 250;
+  const rightCenterX = 750;
+  const labelGap = 20;
+  const baseX = leftCenterX - RESULT_LINE_LENGTH / 2;
+  const labelX = baseX - labelGap;
+  const changedBaseX = rightCenterX - RESULT_LINE_LENGTH / 2;
   const baseY = 466;
   const gapY = 62;
 
@@ -333,22 +357,55 @@ export function renderHexagramScene(svg, state) {
       drawSegment(svg, baseX, y, baseX + RESULT_LINE_LENGTH, y, opacity);
     }
 
-    appendText(svg, 88, y + 5, `${index + 1}`, {
+    appendText(svg, labelX, y, `${index + 1}`, {
       fontSize: 12,
       anchor: 'end',
+      baseline: 'middle',
       opacity: state.activeLineIndex === index ? 1 : 0.45,
     });
   }
 
   if (state.finalLines) {
-    appendText(svg, 620, 52, 'CHANGED', {
+    appendText(svg, 620, 32, 'CHANGED', {
       fontSize: 18,
       opacity: 0.9,
     });
 
     for (let index = 0; index < 6; index += 1) {
       const y = baseY - index * gapY;
-      drawHexagramLine(svg, state.finalLines[index], 620, y);
+      drawHexagramLine(svg, state.finalLines[index], changedBaseX, y);
     }
+  }
+
+  const sourceMeta = getHexagramMetadata(state.lines);
+  if (sourceMeta) {
+    appendText(svg, leftCenterX, 510, `#${sourceMeta.number}`, {
+      fontSize: 10,
+      anchor: 'middle',
+      baseline: 'middle',
+      opacity: 0.82,
+    });
+    appendText(svg, leftCenterX, 536, sourceMeta.name, {
+      fontSize: 8,
+      anchor: 'middle',
+      baseline: 'middle',
+      opacity: 0.7,
+    });
+  }
+
+  const changedMeta = getHexagramMetadata(state.finalLines);
+  if (changedMeta) {
+    appendText(svg, rightCenterX, 510, `#${changedMeta.number}`, {
+      fontSize: 10,
+      anchor: 'middle',
+      baseline: 'middle',
+      opacity: 0.82,
+    });
+    appendText(svg, rightCenterX, 536, changedMeta.name, {
+      fontSize: 8,
+      anchor: 'middle',
+      baseline: 'middle',
+      opacity: 0.7,
+    });
   }
 }

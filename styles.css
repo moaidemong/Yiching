@@ -6,7 +6,16 @@
   --dim: rgba(255, 255, 255, 0.28);
   --panel: rgba(255, 255, 255, 0.08);
   --line-width: 1;
-  --font-ui: "NanumSquareAc", "NanumSquare", "Noto Sans KR", sans-serif;
+  --font-ui: "ReliefSingleLine", "NanumSquareAc", "NanumSquare", "Noto Sans KR", sans-serif;
+}
+
+@font-face {
+  font-family: "ReliefSingleLine";
+  src: url("./assets/fonts/ReliefSingleLineOutline-Regular.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -55,6 +64,7 @@ body {
 
 body {
   font-family: var(--font-ui);
+  font-size: 200%;
   letter-spacing: 0;
 }
 
@@ -77,34 +87,46 @@ select:focus-visible {
 }
 
 .app {
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 3000ms ease;
+}
+
+.app--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.launch-screen {
+  position: fixed;
+  inset: 0;
   display: grid;
-  grid-template-rows: auto auto;
-  gap: 24px;
+  place-items: center;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 240ms ease;
+  z-index: 20;
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--panel);
+.launch-screen--hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
+.start-button {
+  min-width: min(72vw, 420px);
+  min-height: min(18vw, 120px);
+  padding: 0.9em 1.6em;
+  border-radius: 0;
+  border: 1px solid var(--fg);
+  background: transparent;
+  color: var(--fg);
+  font-size: clamp(24px, 4vw, 42px);
+  letter-spacing: 0.12em;
 }
 
 .stage {
@@ -112,6 +134,7 @@ select:focus-visible {
   grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
   gap: 24px;
   min-height: 0;
+  width: 100%;
 }
 
 .panel {
@@ -139,5 +162,27 @@ select:focus-visible {
 .svg-text {
   fill: var(--fg);
   font-family: var(--font-ui);
+  font-weight: 400;
   dominant-baseline: hanging;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .app {
+    padding: 12px;
+  }
+
+  .stage {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .process-panel {
+    min-height: 0;
+    height: 42dvh;
+  }
+
+  .result-panel {
+    min-height: 0;
+    height: 34dvh;
+  }
 }

@@ -1,9 +1,9 @@
-import { castHexagram, toChangedLine } from '../logic/yarrow.js';
-import { createSystemRng } from '../logic/rng.js';
+import { castHexagram, toChangedLine } from '../logic/yarrow.js?v=20260329-2';
+import { createSystemRng } from '../logic/rng.js?v=20260329-2';
 import {
   renderHexagramScene,
   renderProcessScene,
-} from '../render/scene.js';
+} from '../render/scene.js?v=20260329-2';
 
 const SPEEDS = {
   slow: 1150,
